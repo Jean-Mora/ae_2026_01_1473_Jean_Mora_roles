@@ -1,0 +1,235 @@
+{
+  "info": {
+    "_postman_id": "aaf1be1e-33a2-4708-9c3d-b03c70766dbc",
+    "name": "Parking Roles API",
+    "description": "Colección Postman para el microservicio de estacionamiento con autenticación JWT (Cognito) y autorización por roles (ADMIN / USER).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "54540741",
+    "_collection_link": "https://go.postman.co/collection/54540741-aaf1be1e-33a2-4708-9c3d-b03c70766dbc?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Parking Spaces",
+      "item": [
+        {
+          "name": "Listar espacios disponibles (público)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/parking-spaces/available",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parking-spaces",
+                "available"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear espacio (solo ADMIN)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJraWQiOiJVVVFrR04yUTR3ak1IUkJ5NnlpZ3dCOFR3VFBtZnFkZStJSEQ5cEJyMGVrPSIsImFsZyI6IlJTMjU2In0.eyJzdWIiOiI1NGE4ZTRhOC0xMGMxLTcwOTItZWE1MS02ZTUxNGQ2OTc2NGUiLCJjb2duaXRvOmdyb3VwcyI6WyJVU0VSIl0sImlzcyI6Imh0dHBzOi8vY29nbml0by1pZHAudXMtZWFzdC0xLmFtYXpvbmF3cy5jb20vdXMtZWFzdC0xX09YOTFQZFdDYSIsInZlcnNpb24iOjIsImNsaWVudF9pZCI6IjVvaDRnbnZhZGdwOTRsN3V1YTJobW82ZmF2Iiwib3JpZ2luX2p0aSI6IjhmYzgzMGYzLTk1YjYtNDI2My04OGM4LWVhNjhjNDgzMGZmMyIsImV2ZW50X2lkIjoiOWI4OWRkNjEtNzkwOS00ZDE4LWIyNzctZDgzYTY4ZGQwNGEyIiwidG9rZW5fdXNlIjoiYWNjZXNzIiwic2NvcGUiOiJvcGVuaWQgcHJvZmlsZSBlbWFpbCIsImF1dGhfdGltZSI6MTc4MzczNDc4NSwiZXhwIjoxNzgzNzM4Mzg1LCJpYXQiOjE3ODM3MzQ3ODYsImp0aSI6IjE4MTNiYWUwLTkzMzktNDZjZS04MjUzLTFmMDI2NWQ1ZWMxNSIsInVzZXJuYW1lIjoidXNlcl9wYXJraW5nIn0.lw0luZmq-PD1yjJZKumc_UkmTRahiue73j8TE9EjYiPVMrOfMK4KsaBCwLl564Q45Eq_9WdPdvzQ0bBiH_nj9mVKw2Nr1Ane2l66A9mdCoMsaGfg4frcHvbu7iFmmGdEOqISFJzyJp2A6dbE2xzfYy5TRcI03R4Y50UytYyfivyFqJl7O1PPRYaeUCvokVhqnXpr8-_aDKXBshq1f7Xvl67RtOpt1DM_3BHPiAUqOI_uNNNP6WHtKNQhfLQyAZvJ5bm6Qh2HSGCiJ_1UlETk95-OCGirDDYsMh6AZL1R56xhG9Qz-XfGu7pLhjCkQYeSX9pw5PzEBmOjRNEUIILATA",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"A-101\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parking-spaces",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parking-spaces"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tickets",
+      "item": [
+        {
+          "name": "Registrar entrada (solo USER)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plate\": \"PBX-1234\",\n  \"parkingSpaceId\": {{parkingSpaceId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tickets/entry",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tickets",
+                "entry"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar salida (solo USER)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticketId\": {{ticketId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tickets/exit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tickets",
+                "exit"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Obtener Token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "authorization_code",
+              "type": "text",
+              "uuid": "43a77682-dcfd-4179-8266-3052cd93c0a8"
+            },
+            {
+              "key": "client_id",
+              "value": "5oh4gnvadgp94l7uua2hmo6fav",
+              "type": "text",
+              "uuid": "259f70fb-73b2-4fbb-ad52-16f1a73524b5"
+            },
+            {
+              "key": "code",
+              "value": "85ff14b4-d1b9-4eb8-bed7-912469fb57d3",
+              "type": "text",
+              "uuid": "d0372fab-93e8-4472-96ca-9d08ca5805ad"
+            },
+            {
+              "key": "redirect_uri",
+              "value": "http://localhost:8787",
+              "type": "text",
+              "uuid": "94dc9a4a-b521-4860-94f9-aff7af66af1f"
+            }
+          ]
+        },
+        "url": {
+          "raw": "https://us-east-1ox91pdwca.auth.us-east-1.amazoncognito.com/oauth2/token",
+          "protocol": "https",
+          "host": [
+            "us-east-1ox91pdwca",
+            "auth",
+            "us-east-1",
+            "amazoncognito",
+            "com"
+          ],
+          "path": [
+            "oauth2",
+            "token"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8787"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "description": "Access token JWT de Cognito de un usuario con el grupo ADMIN"
+    },
+    {
+      "key": "userToken",
+      "value": "",
+      "description": "Access token JWT de Cognito de un usuario con el grupo USER"
+    },
+    {
+      "key": "parkingSpaceId",
+      "value": "1"
+    },
+    {
+      "key": "ticketId",
+      "value": "1"
+    }
+  ]
+}

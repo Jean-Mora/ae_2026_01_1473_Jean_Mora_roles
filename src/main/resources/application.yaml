@@ -16,13 +16,13 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          # Issuer del User Pool del curso (autenticación básica del examen).
+          # Issuer de TU PROPIO User Pool de Cognito (Parte 2 de homework_roles.md).
           # Spring descarga el JWKS de {issuer-uri}/.well-known/openid-configuration
           # y con él valida firma, emisor (iss) y expiración (exp) de cada access token.
           #
-          # 👉 En el DEBER (homework_roles.md) reemplazarás esto por el issuer-uri de TU PROPIO
-          #    User Pool, para poder crear los grupos ADMIN/USER y hacer autorización por roles.
-          issuer-uri: https://cognito-idp.us-east-1.amazonaws.com/us-east-1_yzwNALI2A
+          # 👉 Reemplaza us-east-1_XXXXXXXXX por el User Pool ID que obtengas al crear tu
+          #    propio User Pool en la consola de AWS (con los grupos ADMIN y USER).
+          issuer-uri: https://cognito-idp.us-east-1.amazonaws.com/us-east-1_OX91PdWCa
 
 server:
   port: 8787

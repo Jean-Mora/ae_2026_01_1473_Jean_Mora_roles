@@ -1,17 +1,18 @@
-# Solución del examen de Estacionamiento (referencia)
+# Deber: Roles y Autorización con AWS Cognito (Estacionamiento)
 
-Este repositorio es la **resolución de referencia** del microservicio de estacionamiento del examen,
-con **autenticación básica** (JWT de Cognito: con token vs sin token).
+Microservicio de estacionamiento con **autorización por roles** vía grupos de AWS Cognito.
+Parte de la resolución de referencia del examen (autenticación básica) y agrega:
 
-> 🎯 **La autorización POR ROLES NO está implementada aquí a propósito.** Ese es **el deber del
-> estudiante**: partir de esta solución y, siguiendo la guía [`homework_roles.md`](homework_roles.md),
-> crear su propio User Pool, el grupo `ADMIN` (y `USER`) y restringir los endpoints por rol.
+- Un **User Pool propio** en Cognito (`us-east-1`) con los grupos `ADMIN` y `USER`.
+- Un `JwtAuthenticationConverter` que mapea el claim `cognito:groups` a authorities `ROLE_...`.
+- Reglas de autorización en `SecurityConfig`: solo `ADMIN` crea espacios, solo `USER` registra
+  entrada/salida.
 
 ## Stack
 
 - Kotlin 2.2.21 + Spring Boot 4.0.6 + Gradle Kotlin DSL + Java 21
 - PostgreSQL (vía `docker-compose`)
-- Spring Security como OAuth2 Resource Server validando JWT de Cognito
+- Spring Security como OAuth2 Resource Server validando JWT de Cognito, con autorización por roles
 - Arquitectura en capas: `controllers`, `services`, `repositories`, `entities`, `dto`, `mappers`, `exceptions`, `config`
 
 ## Dominio (dos tablas)
@@ -19,17 +20,14 @@ con **autenticación básica** (JWT de Cognito: con token vs sin token).
 - `ParkingSpace`: código del puesto + estado (`occupied`).
 - `Ticket`: placa, hora de entrada, hora de salida (nula mientras el auto sigue adentro) y el espacio asignado.
 
-## Endpoints (autenticación básica)
+## Endpoints y rol requerido
 
-| Método | Endpoint | Acceso | Rol en el DEBER |
+| Método | Endpoint | Acceso | Rol requerido |
 |---|---|---|---|
-| `GET` | `/parking-spaces/available` | Público | — |
-| `POST` | `/parking-spaces` | Requiere token | `ADMIN` |
-| `POST` | `/tickets/entry` | Requiere token | `USER` |
-| `POST` | `/tickets/exit` | Requiere token | `USER` |
-
-En esta solución los endpoints privados solo exigen **token válido**. La columna "Rol en el DEBER"
-es lo que el estudiante debe implementar después siguiendo `homework_roles.md`.
+| `GET` | `/parking-spaces/available` | Público | ninguno |
+| `POST` | `/parking-spaces` | Privado | `ADMIN` |
+| `POST` | `/tickets/entry` | Privado | `USER` |
+| `POST` | `/tickets/exit` | Privado | `USER` |
 
 ## Cómo correr
 
@@ -37,20 +35,21 @@ es lo que el estudiante debe implementar después siguiendo `homework_roles.md`.
 # 1) Base de datos
 docker compose up -d
 
-# 2) Configura tu issuer-uri de Cognito en src/main/resources/application.yaml
+# 2) Configura el issuer-uri de TU PROPIO User Pool de Cognito en src/main/resources/application.yaml
+#    (ver homework_roles.md, Parte 2, para crear el User Pool y los grupos ADMIN/USER)
 
 # 3) App
 ./gradlew bootRun
 
-# 4) Tests (service de dos repositorios con 100% de cobertura)
+# 4) Tests (service de dos repositorios con 100% de cobertura + tests de autorización por rol)
 ./gradlew test
 ```
 
-## Notas para clase
+## Notas
 
-- Esta solución cubre lo que se pedía en el examen: dos tablas, endpoint público, entrada/salida
-  privadas con JWT y validaciones de negocio, con el `TicketService` (dos repos) al 100% de cobertura.
-- **El deber** (`homework_roles.md`) parte de aquí y agrega: **tu propio User Pool**, el **grupo `ADMIN`**
-  (y `USER`) y la **autorización por roles** en `SecurityConfig`.
-- Recuerda: `401` (sin token) lo genera Spring Security **antes** del controller; no se maneja en el
-  `@RestControllerAdvice`.
+- `401` (sin token) y `403` (token válido sin el rol correcto) los genera Spring Security
+  automáticamente; no se manejan en el `@RestControllerAdvice`.
+- El backend no guarda usuarios ni roles en tabla: la identidad y los permisos vienen del JWT
+  emitido por Cognito (claim `cognito:groups`).
+- Ver `homework_roles.md` para la guía completa (incluida la creación manual del User Pool desde
+  la consola de AWS) y `evidence/` para las capturas requeridas.
